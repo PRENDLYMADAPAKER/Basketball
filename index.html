@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NBA-Style Scoreboard</title>
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --panel:#121a2c;
+      --panel2:#0f1627;
+      --text:#e9eefc;
+      --muted:#a9b3cf;
+      --accent:#3b82f6;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 12px 40px rgba(0,0,0,.45);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: radial-gradient(900px 450px at 20% 10%, rgba(59,130,246,.25), transparent 55%),
+                  radial-gradient(900px 450px at 80% 90%, rgba(245,158,11,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      font-family:var(--sans);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .wrap{
+      width:min(1100px, 100%);
+      display:grid;
+      gap:14px;
+    }
+
+    .board{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 40%),
+                  var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      display:grid;
+      gap:14px;
+    }
+
+    .toprow{
+      display:grid;
+      grid-template-columns: 1fr 420px 1fr;
+      gap:14px;
+      align-items:stretch;
+    }
+
+    .team{
+      background: var(--panel2);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      display:grid;
+      gap:12px;
+    }
+
+    .teamHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .teamHeader .name{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: var(--accent);
+      box-shadow:0 0 0 3px rgba(59,130,246,.18);
+      flex:0 0 auto;
+    }
+    .teamHeader input{
+      width:100%;
+      min-width:0;
+      background:transparent;
+      border:1px dashed rgba(255,255,255,.18);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:12px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .scoreRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .score{
+      font-family:var(--mono);
+      font-size:64px;
+      font-weight:900;
+      letter-spacing:1px;
+      line-height:1;
+    }
+    .scoreBtns{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .metaGrid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+
+    .card{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px;
+      display:grid;
+      gap:8px;
+      text-align:center;
+    }
+    .label{
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.25em;
+      text-transform:uppercase;
+    }
+    .value{
+      font-family:var(--mono);
+      font-size:22px;
+      font-weight:900;
+    }
+    .miniBtns{
+      display:flex;
+      gap:6px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    .center{
+      background: var(--panel2);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      display:grid;
+      grid-template-rows: auto auto;
+      gap:12px;
+    }
+
+    .clocks{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .clockBox{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      display:grid;
+      gap:10px;
+      text-align:center;
+      align-content:start;
+    }
+    .bigTime{
+      font-family:var(--mono);
+      font-size:56px;
+      font-weight:950;
+      letter-spacing:1px;
+      line-height:1.05;
+    }
+    .subline{
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+
+    button{
+      appearance:none;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .06s ease, background .12s ease;
+      user-select:none;
+    }
+    button:hover{ background: rgba(255,255,255,.10); }
+    button:active{ transform: translateY(1px); }
+    button.primary{ background: rgba(59,130,246,.18); border-color: rgba(59,130,246,.35); }
+    button.good{ background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.35); }
+    button.warn{ background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.35); }
+    button.bad{ background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.35); }
+
+    .bottomrow{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:14px;
+    }
+
+    .poss{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .arrow{
+      width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;
+      border-left:14px solid var(--accent);
+      filter: drop-shadow(0 6px 16px rgba(59,130,246,.35));
+    }
+    .arrow.right{
+      transform: rotate(180deg);
+    }
+
+    .footer{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+      padding:2px 6px;
+    }
+
+    @media (max-width: 980px){
+      .toprow{ grid-template-columns: 1fr; }
+      .clocks{ grid-template-columns: 1fr; }
+      .bottomrow{ grid-template-columns: 1fr; }
+      .score{ font-size:56px; }
+      .bigTime{ font-size:52px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="board">
+      <div class="toprow">
+        <!-- AWAY -->
+        <section class="team" id="awayTeam">
+          <div class="teamHeader">
+            <div class="name">
+              <span class="dot" style="background:#60a5fa; box-shadow:0 0 0 3px rgba(96,165,250,.18)"></span>
+              <input id="awayName" value="AWAY" aria-label="Away team name" />
+            </div>
+            <button class="primary" id="awayPossBtn" title="Toggle possession to AWAY">Poss</button>
+          </div>
+
+          <div class="scoreRow">
+            <div class="score" id="awayScore">0</div>
+            <div class="scoreBtns">
+              <button class="good" data-score="away" data-delta="3">+3</button>
+              <button class="good" data-score="away" data-delta="2">+2</button>
+              <button class="good" data-score="away" data-delta="1">+1</button>
+              <button class="bad"  data-score="away" data-delta="-1">-1</button>
+            </div>
+          </div>
+
+          <div class="metaGrid">
+            <div class="card">
+              <div class="label">Fouls</div>
+              <div class="value" id="awayFouls">0</div>
+              <div class="miniBtns">
+                <button data-meta="awayFouls" data-delta="1">+</button>
+                <button data-meta="awayFouls" data-delta="-1">-</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Timeouts</div>
+              <div class="value" id="awayTO">7</div>
+              <div class="miniBtns">
+                <button data-meta="awayTO" data-delta="1">+</button>
+                <button data-meta="awayTO" data-delta="-1">-</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Bonus</div>
+              <div class="value" id="awayBonus">—</div>
+              <div class="miniBtns">
+                <button id="awayBonusToggle" class="warn">Toggle</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CENTER -->
+        <section class="center">
+          <div class="clocks">
+            <div class="clockBox">
+              <div class="label">Game Clock</div>
+              <div class="bigTime" id="gameClock">12:00</div>
+              <div class="subline">
+                <span>Period</span>
+                <strong id="period" style="color:var(--text); font-family:var(--mono)">Q1</strong>
+              </div>
+              <div class="miniBtns">
+                <button id="gameStart" class="primary">Start</button>
+                <button id="gamePause">Pause</button>
+                <button id="gameReset" class="bad">Reset</button>
+              </div>
+            </div>
+
+            <div class="clockBox">
+              <div class="label">Shot Clock</div>
+              <div class="bigTime" id="shotClock">24.0</div>
+              <div class="subline">
+                <span>Reset</span>
+                <strong style="color:var(--text); font-family:var(--mono)">24 / 14</strong>
+              </div>
+              <div class="miniBtns">
+                <button id="shotStart" class="primary">Start</button>
+                <button id="shotPause">Pause</button>
+                <button id="shotReset24" class="good">24</button>
+                <button id="shotReset14" class="warn">14</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottomrow">
+            <div class="card">
+              <div class="label">Possession</div>
+              <div class="poss" id="possDisplay" aria-label="Possession indicator">
+                <span class="arrow" id="possArrow"></span>
+                <span style="font-weight:900; letter-spacing:.12em;">AWAY</span>
+              </div>
+              <div class="miniBtns">
+                <button id="togglePoss">Toggle</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Period</div>
+              <div class="value" id="periodLong">Quarter 1</div>
+              <div class="miniBtns">
+                <button id="prevPeriod">Prev</button>
+                <button id="nextPeriod" class="primary">Next</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Control</div>
+              <div class="value">Quick Reset</div>
+              <div class="miniBtns">
+                <button id="resetAll" class="bad">Reset All</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOME -->
+        <section class="team" id="homeTeam">
+          <div class="teamHeader">
+            <div class="name">
+              <span class="dot" style="background:#34d399; box-shadow:0 0 0 3px rgba(52,211,153,.18)"></span>
+              <input id="homeName" value="HOME" aria-label="Home team name" />
+            </div>
+            <button class="primary" id="homePossBtn" title="Toggle possession to HOME">Poss</button>
+          </div>
+
+          <div class="scoreRow">
+            <div class="score" id="homeScore">0</div>
+            <div class="scoreBtns">
+              <button class="good" data-score="home" data-delta="3">+3</button>
+              <button class="good" data-score="home" data-delta="2">+2</button>
+              <button class="good" data-score="home" data-delta="1">+1</button>
+              <button class="bad"  data-score="home" data-delta="-1">-1</button>
+            </div>
+          </div>
+
+          <div class="metaGrid">
+            <div class="card">
+              <div class="label">Fouls</div>
+              <div class="value" id="homeFouls">0</div>
+              <div class="miniBtns">
+                <button data-meta="homeFouls" data-delta="1">+</button>
+                <button data-meta="homeFouls" data-delta="-1">-</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Timeouts</div>
+              <div class="value" id="homeTO">7</div>
+              <div class="miniBtns">
+                <button data-meta="homeTO" data-delta="1">+</button>
+                <button data-meta="homeTO" data-delta="-1">-</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Bonus</div>
+              <div class="value" id="homeBonus">—</div>
+              <div class="miniBtns">
+                <button id="homeBonusToggle" class="warn">Toggle</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer">
+        <div>Tip: Space = Start/Pause Game Clock • S = Start/Pause Shot Clock • R = Reset All</div>
+        <div style="font-family:var(--mono)">NBA-style scoreboard (single file)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      awayScore: 0,
+      homeScore: 0,
+      awayFouls: 0,
+      homeFouls: 0,
+      awayTO: 7,
+      homeTO: 7,
+      awayBonus: false,
+      homeBonus: false,
+      possession: "away", // away | home
+      periodIndex: 0, // 0.. (Q1..Q4..OT..)
+      gameMs: 12 * 60 * 1000, // 12:00
+      shotDs: 240, // deciseconds (24.0)
+      gameRunning: false,
+      shotRunning: false,
+      lastTick: null,
+      lastShotTick: null,
+    };
+
+    const periods = ["Q1", "Q2", "Q3", "Q4", "OT", "OT2", "OT3"];
+
+    const el = (id) => document.getElementById(id);
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function fmtGame(ms){
+      ms = Math.max(0, ms);
+      const totalSec = Math.floor(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    }
+
+    function fmtShot(ds){
+      ds = Math.max(0, ds);
+      const sec = Math.floor(ds / 10);
+      const tenth = ds % 10;
+      return `${sec}.${tenth}`;
+    }
+
+    function render(){
+      el("awayScore").textContent = state.awayScore;
+      el("homeScore").textContent = state.homeScore;
+
+      el("awayFouls").textContent = state.awayFouls;
+      el("homeFouls").textContent = state.homeFouls;
+
+      el("awayTO").textContent = state.awayTO;
+      el("homeTO").textContent = state.homeTO;
+
+      el("awayBonus").textContent = state.awayBonus ? "BONUS" : "—";
+      el("homeBonus").textContent = state.homeBonus ? "BONUS" : "—";
+
+      el("gameClock").textContent = fmtGame(state.gameMs);
+      el("shotClock").textContent = fmtShot(state.shotDs);
+
+      const p = periods[state.periodIndex] ?? "Q1";
+      el("period").textContent = p;
+      el("periodLong").textContent =
+        p.startsWith("Q") ? `Quarter ${p.substring(1)}` : `Overtime ${p.replace("OT","") || ""}`.trim();
+
+      // possession UI
+      const awayName = el("awayName").value.trim() || "AWAY";
+      const homeName = el("homeName").value.trim() || "HOME";
+      const possText = state.possession === "away" ? awayName : homeName;
+      el("possDisplay").querySelector("span:last-child").textContent = possText.toUpperCase();
+      const arrow = el("possArrow");
+      arrow.classList.toggle("right", state.possession === "home");
+    }
+
+    function setPoss(team){
+      state.possession = team;
+      render();
+    }
+    function togglePoss(){
+      state.possession = state.possession === "away" ? "home" : "away";
+      render();
+    }
+
+    // score buttons
+    document.querySelectorAll("[data-score]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const team = btn.dataset.score;
+        const delta = parseInt(btn.dataset.delta, 10);
+        if (team === "away") state.awayScore = clamp(state.awayScore + delta, 0, 999);
+        if (team === "home") state.homeScore = clamp(state.homeScore + delta, 0, 999);
+        render();
+      });
+    });
+
+    // meta buttons (fouls, timeouts)
+    document.querySelectorAll("[data-meta]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const key = btn.dataset.meta;
+        const delta = parseInt(btn.dataset.delta, 10);
+        const max = key.includes("TO") ? 9 : 99;
+        state[key] = clamp((state[key] ?? 0) + delta, 0, max);
+        render();
+      });
+    });
+
+    // bonus toggles
+    el("awayBonusToggle").addEventListener("click", ()=>{ state.awayBonus = !state.awayBonus; render(); });
+    el("homeBonusToggle").addEventListener("click", ()=>{ state.homeBonus = !state.homeBonus; render(); });
+
+    // possession buttons
+    el("awayPossBtn").addEventListener("click", ()=> setPoss("away"));
+    el("homePossBtn").addEventListener("click", ()=> setPoss("home"));
+    el("togglePoss").addEventListener("click", togglePoss);
+
+    // period controls
+    el("nextPeriod").addEventListener("click", ()=>{
+      state.periodIndex = clamp(state.periodIndex + 1, 0, periods.length - 1);
+      render();
+    });
+    el("prevPeriod").addEventListener("click", ()=>{
+      state.periodIndex = clamp(state.periodIndex - 1, 0, periods.length - 1);
+      render();
+    });
+
+    // game clock controls
+    el("gameStart").addEventListener("click", ()=>{
+      state.gameRunning = true;
+      state.lastTick = performance.now();
+    });
+    el("gamePause").addEventListener("click", ()=>{
+      state.gameRunning = false;
+      state.lastTick = null;
+    });
+    el("gameReset").addEventListener("click", ()=>{
+      state.gameRunning = false;
+      state.lastTick = null;
+      state.gameMs = 12 * 60 * 1000;
+      render();
+    });
+
+    // shot clock controls
+    el("shotStart").addEventListener("click", ()=>{
+      state.shotRunning = true;
+      state.lastShotTick = performance.now();
+    });
+    el("shotPause").addEventListener("click", ()=>{
+      state.shotRunning = false;
+      state.lastShotTick = null;
+    });
+    el("shotReset24").addEventListener("click", ()=>{
+      state.shotDs = 240;
+      render();
+    });
+    el("shotReset14").addEventListener("click", ()=>{
+      state.shotDs = 140;
+      render();
+    });
+
+    // reset all
+    el("resetAll").addEventListener("click", ()=>{
+      state.awayScore = 0;
+      state.homeScore = 0;
+      state.awayFouls = 0;
+      state.homeFouls = 0;
+      state.awayTO = 7;
+      state.homeTO = 7;
+      state.awayBonus = false;
+      state.homeBonus = false;
+      state.possession = "away";
+      state.periodIndex = 0;
+      state.gameMs = 12 * 60 * 1000;
+      state.shotDs = 240;
+      state.gameRunning = false;
+      state.shotRunning = false;
+      state.lastTick = null;
+      state.lastShotTick = null;
+      render();
+    });
+
+    // tick loops (60fps-ish)
+    function loop(){
+      const now = performance.now();
+
+      if (state.gameRunning){
+        if (state.lastTick == null) state.lastTick = now;
+        const dt = now - state.lastTick;
+        state.lastTick = now;
+        state.gameMs = Math.max(0, state.gameMs - dt);
+      }
+
+      if (state.shotRunning){
+        if (state.lastShotTick == null) state.lastShotTick = now;
+        const dt = now - state.lastShotTick;
+        state.lastShotTick = now;
+        // deciseconds -> subtract dt/100 rounded to nearest decisecond
+        const dds = Math.round(dt / 100);
+        if (dds > 0) state.shotDs = Math.max(0, state.shotDs - dds);
+      }
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // keyboard shortcuts
+    window.addEventListener("keydown", (e)=>{
+      if (e.code === "Space"){
+        e.preventDefault();
+        state.gameRunning = !state.gameRunning;
+        state.lastTick = performance.now();
+      }
+      if (e.key.toLowerCase() === "s"){
+        state.shotRunning = !state.shotRunning;
+        state.lastShotTick = performance.now();
+      }
+      if (e.key.toLowerCase() === "r"){
+        el("resetAll").click();
+      }
+    });
+
+    // initial render + start loop
+    render();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
