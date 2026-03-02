@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NBA-Style Scoreboard</title>
+  <title>NBA-Style Scoreboard (Logos + Animations + Buzzer + Synced Clocks + Manual Edit)</title>
   <style>
     :root{
       --bg:#0b0f1a;
@@ -35,15 +35,9 @@
       justify-content:center;
       padding:18px;
     }
-    .wrap{
-      width:min(1100px, 100%);
-      display:grid;
-      gap:14px;
-    }
-
+    .wrap{ width:min(1100px, 100%); display:grid; gap:14px; }
     .board{
-      background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 40%),
-                  var(--panel);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 40%), var(--panel);
       border:1px solid var(--border);
       border-radius:var(--radius);
       box-shadow:var(--shadow);
@@ -51,14 +45,12 @@
       display:grid;
       gap:14px;
     }
-
     .toprow{
       display:grid;
       grid-template-columns: 1fr 420px 1fr;
       gap:14px;
       align-items:stretch;
     }
-
     .team{
       background: var(--panel2);
       border:1px solid var(--border);
@@ -67,25 +59,13 @@
       display:grid;
       gap:12px;
     }
-
     .teamHeader{
       display:flex;
       align-items:center;
       justify-content:space-between;
       gap:10px;
     }
-    .teamHeader .name{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      min-width:0;
-    }
-    .dot{
-      width:10px;height:10px;border-radius:50%;
-      background: var(--accent);
-      box-shadow:0 0 0 3px rgba(59,130,246,.18);
-      flex:0 0 auto;
-    }
+    .name{ display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
     .teamHeader input{
       width:100%;
       min-width:0;
@@ -94,9 +74,29 @@
       color:var(--text);
       padding:8px 10px;
       border-radius:12px;
-      font-weight:700;
+      font-weight:800;
       letter-spacing:.2px;
     }
+
+    /* Logos */
+    .logoWrap{ display:flex; align-items:center; gap:10px; }
+    .logo{
+      width:42px; height:42px; border-radius:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      display:grid; place-items:center;
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+    .logo img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .logoFallback{
+      font-family:var(--mono);
+      font-weight:900;
+      color:rgba(255,255,255,.85);
+      letter-spacing:.08em;
+    }
+    .logoBtns{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+
     .scoreRow{
       display:flex;
       align-items:center;
@@ -106,21 +106,23 @@
     .score{
       font-family:var(--mono);
       font-size:64px;
-      font-weight:900;
+      font-weight:950;
       letter-spacing:1px;
       line-height:1;
-    }
-    .scoreBtns{
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-    }
-    .metaGrid{
-      display:grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap:10px;
+      transform: translateZ(0);
     }
 
+    /* Score animation */
+    @keyframes pop {
+      0%   { transform: scale(1); filter:none; }
+      35%  { transform: scale(1.12); filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
+      100% { transform: scale(1); filter:none; }
+    }
+    .score.pop{ animation: pop 220ms ease-out; }
+
+    .scoreBtns{ display:flex; flex-direction:column; gap:8px; }
+
+    .metaGrid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
     .card{
       background: rgba(255,255,255,.03);
       border:1px solid var(--border);
@@ -147,7 +149,6 @@
       justify-content:center;
       flex-wrap:wrap;
     }
-
     .center{
       background: var(--panel2);
       border:1px solid var(--border);
@@ -157,7 +158,6 @@
       grid-template-rows: auto auto;
       gap:12px;
     }
-
     .clocks{
       display:grid;
       grid-template-columns: 1fr 1fr;
@@ -179,7 +179,10 @@
       font-weight:950;
       letter-spacing:1px;
       line-height:1.05;
+      cursor:pointer;
+      user-select:none;
     }
+    .bigTime:hover{ text-decoration: underline; text-decoration-color: rgba(255,255,255,.22); }
     .subline{
       display:flex;
       justify-content:center;
@@ -189,7 +192,6 @@
       letter-spacing:.18em;
       text-transform:uppercase;
     }
-
     button{
       appearance:none;
       border:1px solid var(--border);
@@ -197,7 +199,7 @@
       color:var(--text);
       padding:10px 12px;
       border-radius:14px;
-      font-weight:800;
+      font-weight:900;
       cursor:pointer;
       transition: transform .06s ease, background .12s ease;
       user-select:none;
@@ -209,11 +211,7 @@
     button.warn{ background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.35); }
     button.bad{ background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.35); }
 
-    .bottomrow{
-      display:grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap:14px;
-    }
+    .bottomrow{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap:14px; }
 
     .poss{
       display:flex;
@@ -230,9 +228,7 @@
       border-left:14px solid var(--accent);
       filter: drop-shadow(0 6px 16px rgba(59,130,246,.35));
     }
-    .arrow.right{
-      transform: rotate(180deg);
-    }
+    .arrow.right{ transform: rotate(180deg); }
 
     .footer{
       display:flex;
@@ -243,6 +239,71 @@
       color:var(--muted);
       font-size:12px;
       padding:2px 6px;
+    }
+
+    /* Edit dialog */
+    dialog{
+      border:none;
+      border-radius:18px;
+      padding:0;
+      width:min(520px, 92vw);
+      background: rgba(18,26,44,.98);
+      color:var(--text);
+      box-shadow: var(--shadow);
+      border:1px solid var(--border);
+    }
+    dialog::backdrop{ background: rgba(0,0,0,.55); }
+    .dlg{
+      padding:14px;
+      display:grid;
+      gap:12px;
+    }
+    .dlgTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .dlgTitle{
+      font-weight:950;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:rgba(233,238,252,.92);
+      font-size:14px;
+    }
+    .dlgGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .field{
+      display:grid;
+      gap:6px;
+      text-align:left;
+    }
+    .field label{
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    .field input{
+      width:100%;
+      background: rgba(255,255,255,.05);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:12px 12px;
+      border-radius:14px;
+      font-weight:900;
+      font-family:var(--mono);
+      font-size:16px;
+      outline:none;
+    }
+    .dlgBtns{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
     }
 
     @media (max-width: 980px){
@@ -258,14 +319,23 @@
   <div class="wrap">
     <div class="board">
       <div class="toprow">
+
         <!-- AWAY -->
         <section class="team" id="awayTeam">
           <div class="teamHeader">
             <div class="name">
-              <span class="dot" style="background:#60a5fa; box-shadow:0 0 0 3px rgba(96,165,250,.18)"></span>
+              <div class="logoWrap">
+                <div class="logo" id="awayLogoBox" title="Away logo">
+                  <span class="logoFallback" id="awayLogoFallback">A</span>
+                  <img id="awayLogoImg" alt="Away logo" style="display:none" />
+                </div>
+              </div>
               <input id="awayName" value="AWAY" aria-label="Away team name" />
             </div>
-            <button class="primary" id="awayPossBtn" title="Toggle possession to AWAY">Poss</button>
+            <div class="logoBtns">
+              <button class="primary" id="awayLogoBtn" title="Set Away logo URL">Logo</button>
+              <button class="primary" id="awayPossBtn" title="Set possession to AWAY">Poss</button>
+            </div>
           </div>
 
           <div class="scoreRow">
@@ -312,31 +382,32 @@
           <div class="clocks">
             <div class="clockBox">
               <div class="label">Game Clock</div>
-              <div class="bigTime" id="gameClock">12:00</div>
+              <div class="bigTime" id="gameClock" title="Click to edit">12:00</div>
               <div class="subline">
                 <span>Period</span>
                 <strong id="period" style="color:var(--text); font-family:var(--mono)">Q1</strong>
               </div>
               <div class="miniBtns">
-                <button id="gameStart" class="primary">Start</button>
-                <button id="gamePause">Pause</button>
+                <button id="syncStart" class="primary">Start</button>
+                <button id="syncPause">Pause</button>
                 <button id="gameReset" class="bad">Reset</button>
               </div>
+              <div class="hint">Clocks are synchronized: Start/Pause affects both Game & Shot clock.</div>
             </div>
 
             <div class="clockBox">
               <div class="label">Shot Clock</div>
-              <div class="bigTime" id="shotClock">24.0</div>
+              <div class="bigTime" id="shotClock" title="Click to edit">24.0</div>
               <div class="subline">
                 <span>Reset</span>
                 <strong style="color:var(--text); font-family:var(--mono)">24 / 14</strong>
               </div>
               <div class="miniBtns">
-                <button id="shotStart" class="primary">Start</button>
-                <button id="shotPause">Pause</button>
                 <button id="shotReset24" class="good">24</button>
                 <button id="shotReset14" class="warn">14</button>
+                <button id="shotBuzzerTest">Buzzer</button>
               </div>
+              <div class="hint">Tip: Reset 14/24 doesn’t auto-start; it follows the synced Start/Pause.</div>
             </div>
           </div>
 
@@ -345,7 +416,7 @@
               <div class="label">Possession</div>
               <div class="poss" id="possDisplay" aria-label="Possession indicator">
                 <span class="arrow" id="possArrow"></span>
-                <span style="font-weight:900; letter-spacing:.12em;">AWAY</span>
+                <span style="font-weight:950; letter-spacing:.12em;">AWAY</span>
               </div>
               <div class="miniBtns">
                 <button id="togglePoss">Toggle</button>
@@ -375,10 +446,18 @@
         <section class="team" id="homeTeam">
           <div class="teamHeader">
             <div class="name">
-              <span class="dot" style="background:#34d399; box-shadow:0 0 0 3px rgba(52,211,153,.18)"></span>
+              <div class="logoWrap">
+                <div class="logo" id="homeLogoBox" title="Home logo">
+                  <span class="logoFallback" id="homeLogoFallback">H</span>
+                  <img id="homeLogoImg" alt="Home logo" style="display:none" />
+                </div>
+              </div>
               <input id="homeName" value="HOME" aria-label="Home team name" />
             </div>
-            <button class="primary" id="homePossBtn" title="Toggle possession to HOME">Poss</button>
+            <div class="logoBtns">
+              <button class="primary" id="homeLogoBtn" title="Set Home logo URL">Logo</button>
+              <button class="primary" id="homePossBtn" title="Set possession to HOME">Poss</button>
+            </div>
           </div>
 
           <div class="scoreRow">
@@ -422,11 +501,48 @@
       </div>
 
       <div class="footer">
-        <div>Tip: Space = Start/Pause Game Clock • S = Start/Pause Shot Clock • R = Reset All</div>
-        <div style="font-family:var(--mono)">NBA-style scoreboard (single file)</div>
+        <div>
+          Shortcuts: <b>Space</b> = Start/Pause (Synced) • <b>R</b> = Reset All • Click clocks to edit • <b>B</b> = Buzzer test
+        </div>
+        <div style="font-family:var(--mono)">Single-file scoreboard</div>
       </div>
     </div>
   </div>
+
+  <!-- Edit dialogs -->
+  <dialog id="editDialog">
+    <form method="dialog" class="dlg" id="editForm">
+      <div class="dlgTop">
+        <div class="dlgTitle" id="dlgTitle">Edit</div>
+        <button type="button" id="dlgClose">Close</button>
+      </div>
+
+      <div class="dlgGrid">
+        <div class="field" id="fieldGame" style="display:none">
+          <label>Game clock (mm:ss)</label>
+          <input id="inputGame" inputmode="numeric" placeholder="12:00" />
+        </div>
+
+        <div class="field" id="fieldShot" style="display:none">
+          <label>Shot clock (seconds or sec.tenths)</label>
+          <input id="inputShot" inputmode="decimal" placeholder="24.0" />
+        </div>
+
+        <div class="field" id="fieldLogo" style="display:none">
+          <label>Logo URL (png/jpg/webp)</label>
+          <input id="inputLogo" placeholder="https://..." />
+          <div class="hint">Paste an image URL. If it fails to load, it will fall back to the team initial.</div>
+        </div>
+
+        <div class="hint" id="dlgHint"></div>
+      </div>
+
+      <div class="dlgBtns">
+        <button type="button" id="dlgCancel">Cancel</button>
+        <button class="primary" type="submit" id="dlgSave">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     const state = {
@@ -438,22 +554,20 @@
       homeTO: 7,
       awayBonus: false,
       homeBonus: false,
-      possession: "away", // away | home
-      periodIndex: 0, // 0.. (Q1..Q4..OT..)
-      gameMs: 12 * 60 * 1000, // 12:00
-      shotDs: 240, // deciseconds (24.0)
-      gameRunning: false,
-      shotRunning: false,
+      possession: "away",
+      periodIndex: 0,
+      gameMs: 12 * 60 * 1000,
+      shotDs: 240,          // 24.0 sec (deciseconds)
+      running: false,       // SYNCHRONIZED RUN STATE
       lastTick: null,
-      lastShotTick: null,
+      logos: { away: "", home: "" }
     };
 
     const periods = ["Q1", "Q2", "Q3", "Q4", "OT", "OT2", "OT3"];
-
     const el = (id) => document.getElementById(id);
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
-
+    // ---------- Formatting ----------
     function fmtGame(ms){
       ms = Math.max(0, ms);
       const totalSec = Math.floor(ms / 1000);
@@ -461,7 +575,6 @@
       const s = totalSec % 60;
       return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
     }
-
     function fmtShot(ds){
       ds = Math.max(0, ds);
       const sec = Math.floor(ds / 10);
@@ -469,6 +582,75 @@
       return `${sec}.${tenth}`;
     }
 
+    // ---------- Buzzer (WebAudio) ----------
+    let audioCtx = null;
+    function ensureAudio(){
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function playBuzzer(durationMs = 900){
+      ensureAudio();
+      const ctx = audioCtx;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      // A "buzzer-ish" sound: sawtooth + bandpass
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(210, now);
+
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(650, now);
+      filter.Q.setValueAtTime(5, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.45, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs/1000);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + durationMs/1000);
+    }
+
+     // ---------- Score pop animation ----------
+    function popScore(which){
+      const node = el(which === "away" ? "awayScore" : "homeScore");
+      node.classList.remove("pop");
+      // restart animation
+      void node.offsetWidth;
+      node.classList.add("pop");
+    }
+
+    // ---------- Logos ----------
+    function setLogo(team, url){
+      state.logos[team] = url || "";
+      const img = el(team === "away" ? "awayLogoImg" : "homeLogoImg");
+      const fallback = el(team === "away" ? "awayLogoFallback" : "homeLogoFallback");
+      if (!url){
+        img.style.display = "none";
+        fallback.style.display = "block";
+        img.src = "";
+        render(); // updates fallback letter
+        return;
+      }
+      img.onload = () => {
+        img.style.display = "block";
+        fallback.style.display = "none";
+      };
+      img.onerror = () => {
+        img.style.display = "none";
+        fallback.style.display = "block";
+        img.src = "";
+      };
+      img.src = url;
+    }
+
+    // ---------- Render ----------
     function render(){
       el("awayScore").textContent = state.awayScore;
       el("homeScore").textContent = state.homeScore;
@@ -495,31 +677,59 @@
       const homeName = el("homeName").value.trim() || "HOME";
       const possText = state.possession === "away" ? awayName : homeName;
       el("possDisplay").querySelector("span:last-child").textContent = possText.toUpperCase();
-      const arrow = el("possArrow");
-      arrow.classList.toggle("right", state.possession === "home");
+      el("possArrow").classList.toggle("right", state.possession === "home");
+
+      // logo fallback letters from team name
+      el("awayLogoFallback").textContent = (awayName[0] || "A").toUpperCase();
+      el("homeLogoFallback").textContent = (homeName[0] || "H").toUpperCase();
     }
 
-    function setPoss(team){
-      state.possession = team;
-      render();
+    // ---------- Synced clock control ----------
+    function startSynced(){
+      state.running = true;
+      state.lastTick = performance.now();
     }
-    function togglePoss(){
-      state.possession = state.possession === "away" ? "home" : "away";
-      render();
+    function pauseSynced(){
+      state.running = false;
+      state.lastTick = null;
+    }
+    function toggleSynced(){
+      if (state.running) pauseSynced();
+      else startSynced();
     }
 
-    // score buttons
+    // When either hits 0 -> buzzer once + pause synced
+    let gameBuzzed = false;
+    let shotBuzzed = false;
+    function checkBuzzers(){
+      if (state.gameMs <= 0 && !gameBuzzed){
+        gameBuzzed = true;
+        playBuzzer(1100);
+        pauseSynced();
+      }
+      if (state.shotDs <= 0 && !shotBuzzed){
+        shotBuzzed = true;
+        playBuzzer(650);
+        // In real NBA, game clock may keep running when shot clock hits 0,
+        // BUT you asked for synced clocks, so we pause both here.
+        pauseSynced();
+      }
+      if (state.gameMs > 0) gameBuzzed = false;
+      if (state.shotDs > 0) shotBuzzed = false;
+    }
+
+    // ---------- Buttons wiring ----------
     document.querySelectorAll("[data-score]").forEach(btn=>{
       btn.addEventListener("click", ()=>{
         const team = btn.dataset.score;
         const delta = parseInt(btn.dataset.delta, 10);
         if (team === "away") state.awayScore = clamp(state.awayScore + delta, 0, 999);
         if (team === "home") state.homeScore = clamp(state.homeScore + delta, 0, 999);
+        popScore(team);
         render();
       });
     });
 
-    // meta buttons (fouls, timeouts)
     document.querySelectorAll("[data-meta]").forEach(btn=>{
       btn.addEventListener("click", ()=>{
         const key = btn.dataset.meta;
@@ -530,16 +740,15 @@
       });
     });
 
-    // bonus toggles
     el("awayBonusToggle").addEventListener("click", ()=>{ state.awayBonus = !state.awayBonus; render(); });
     el("homeBonusToggle").addEventListener("click", ()=>{ state.homeBonus = !state.homeBonus; render(); });
 
-    // possession buttons
+    function setPoss(team){ state.possession = team; render(); }
+    function togglePoss(){ state.possession = state.possession === "away" ? "home" : "away"; render(); }
     el("awayPossBtn").addEventListener("click", ()=> setPoss("away"));
     el("homePossBtn").addEventListener("click", ()=> setPoss("home"));
     el("togglePoss").addEventListener("click", togglePoss);
 
-    // period controls
     el("nextPeriod").addEventListener("click", ()=>{
       state.periodIndex = clamp(state.periodIndex + 1, 0, periods.length - 1);
       render();
@@ -549,31 +758,18 @@
       render();
     });
 
-    // game clock controls
-    el("gameStart").addEventListener("click", ()=>{
-      state.gameRunning = true;
-      state.lastTick = performance.now();
-    });
-    el("gamePause").addEventListener("click", ()=>{
-      state.gameRunning = false;
-      state.lastTick = null;
-    });
+    // Synced Start/Pause (both clocks)
+    el("syncStart").addEventListener("click", startSynced);
+    el("syncPause").addEventListener("click", pauseSynced);
+
+    // Game reset only resets game clock (shot stays), but still synced pause
     el("gameReset").addEventListener("click", ()=>{
-      state.gameRunning = false;
-      state.lastTick = null;
+      pauseSynced();
       state.gameMs = 12 * 60 * 1000;
       render();
     });
 
-    // shot clock controls
-    el("shotStart").addEventListener("click", ()=>{
-      state.shotRunning = true;
-      state.lastShotTick = performance.now();
-    });
-    el("shotPause").addEventListener("click", ()=>{
-      state.shotRunning = false;
-      state.lastShotTick = null;
-    });
+    // Shot reset buttons
     el("shotReset24").addEventListener("click", ()=>{
       state.shotDs = 240;
       render();
@@ -583,8 +779,10 @@
       render();
     });
 
-    // reset all
+    el("shotBuzzerTest").addEventListener("click", ()=> playBuzzer(800));
+
     el("resetAll").addEventListener("click", ()=>{
+      pauseSynced();
       state.awayScore = 0;
       state.homeScore = 0;
       state.awayFouls = 0;
@@ -597,54 +795,174 @@
       state.periodIndex = 0;
       state.gameMs = 12 * 60 * 1000;
       state.shotDs = 240;
-      state.gameRunning = false;
-      state.shotRunning = false;
-      state.lastTick = null;
-      state.lastShotTick = null;
       render();
     });
 
-    // tick loops (60fps-ish)
+    // ---------- Manual editor dialog ----------
+    const dlg = el("editDialog");
+    const form = el("editForm");
+    const fieldGame = el("fieldGame");
+    const fieldShot = el("fieldShot");
+    const fieldLogo = el("fieldLogo");
+    const inputGame = el("inputGame");
+    const inputShot = el("inputShot");
+    const inputLogo = el("inputLogo");
+    const dlgTitle = el("dlgTitle");
+    const dlgHint = el("dlgHint");
+    const dlgCancel = el("dlgCancel");
+    const dlgClose = el("dlgClose");
+
+    let dlgMode = null; // "game" | "shot" | "logoAway" | "logoHome"
+
+    function openDialog(mode){
+      dlgMode = mode;
+      // Hide all
+      fieldGame.style.display = "none";
+      fieldShot.style.display = "none";
+      fieldLogo.style.display = "none";
+      dlgHint.textContent = "";
+
+      if (mode === "game"){
+        dlgTitle.textContent = "Edit Game Clock";
+        fieldGame.style.display = "grid";
+        inputGame.value = fmtGame(state.gameMs);
+        dlgHint.textContent = "Format: mm:ss (example 10:32). Editing pauses the synced clocks.";
+        pauseSynced();
+        dlg.showModal();
+        setTimeout(()=> inputGame.focus(), 30);
+      }
+      if (mode === "shot"){
+        dlgTitle.textContent = "Edit Shot Clock";
+        fieldShot.style.display = "grid";
+        inputShot.value = fmtShot(state.shotDs);
+        dlgHint.textContent = "Enter seconds like 24, 18.5, or 14.0. Editing pauses the synced clocks.";
+        pauseSynced();
+        dlg.showModal();
+        setTimeout(()=> inputShot.focus(), 30);
+      }
+      if (mode === "logoAway"){
+        dlgTitle.textContent = "Set Away Logo";
+        fieldLogo.style.display = "grid";
+        inputLogo.value = state.logos.away || "";
+        dlgHint.textContent = "Paste an image URL. Tip: use direct links ending in .png/.jpg/.webp.";
+        dlg.showModal();
+        setTimeout(()=> inputLogo.focus(), 30);
+      }
+      if (mode === "logoHome"){
+        dlgTitle.textContent = "Set Home Logo";
+        fieldLogo.style.display = "grid";
+        inputLogo.value = state.logos.home || "";
+        dlgHint.textContent = "Paste an image URL. Tip: use direct links ending in .png/.jpg/.webp.";
+        dlg.showModal();
+        setTimeout(()=> inputLogo.focus(), 30);
+      }
+    }
+
+    function parseGameClock(str){
+      const s = (str || "").trim();
+      const m = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      const mm = parseInt(m[1],10);
+      const ss = parseInt(m[2],10);
+      if (ss > 59) return null;
+      return (mm * 60 + ss) * 1000;
+    }
+
+    function parseShotClock(str){
+      const s = (str || "").trim();
+      // allow: "24" or "24.0" or "8.7"
+      if (!/^\d{1,2}(\.\d)?$/.test(s)) return null;
+      const val = Number(s);
+      if (!Number.isFinite(val)) return null;
+      // store as deciseconds
+      return clamp(Math.round(val * 10), 0, 999);
+    }
+
+    el("gameClock").addEventListener("click", ()=> openDialog("game"));
+    el("shotClock").addEventListener("click", ()=> openDialog("shot"));
+    el("awayLogoBtn").addEventListener("click", ()=> openDialog("logoAway"));
+    el("homeLogoBtn").addEventListener("click", ()=> openDialog("logoHome"));
+
+    dlgCancel.addEventListener("click", ()=> dlg.close());
+    dlgClose.addEventListener("click", ()=> dlg.close());
+
+    form.addEventListener("submit", (e)=>{
+      e.preventDefault();
+
+      if (dlgMode === "game"){
+        const ms = parseGameClock(inputGame.value);
+        if (ms == null){
+          dlgHint.textContent = "Invalid format. Use mm:ss (example 09:45).";
+          return;
+        }
+        state.gameMs = ms;
+        render();
+        dlg.close();
+        return;
+      }
+
+      if (dlgMode === "shot"){
+        const ds = parseShotClock(inputShot.value);
+        if (ds == null){
+          dlgHint.textContent = "Invalid value. Examples: 24, 18.5, 14.0";
+          return;
+        }
+        state.shotDs = ds;
+        render();
+        dlg.close();
+        return;
+      }
+
+      if (dlgMode === "logoAway"){
+        setLogo("away", inputLogo.value.trim());
+        dlg.close();
+        return;
+      }
+
+      if (dlgMode === "logoHome"){
+        setLogo("home", inputLogo.value.trim());
+        dlg.close();
+        return;
+      }
+    });
+
+    // ---------- Ticking loop (synced) ----------
     function loop(){
       const now = performance.now();
 
-      if (state.gameRunning){
+      if (state.running){
         if (state.lastTick == null) state.lastTick = now;
         const dt = now - state.lastTick;
         state.lastTick = now;
-        state.gameMs = Math.max(0, state.gameMs - dt);
-      }
 
-      if (state.shotRunning){
-        if (state.lastShotTick == null) state.lastShotTick = now;
-        const dt = now - state.lastShotTick;
-        state.lastShotTick = now;
-        // deciseconds -> subtract dt/100 rounded to nearest decisecond
+        // game clock: ms resolution
+        state.gameMs = Math.max(0, state.gameMs - dt);
+
+        // shot clock: deciseconds, derived from dt
         const dds = Math.round(dt / 100);
         if (dds > 0) state.shotDs = Math.max(0, state.shotDs - dds);
       }
 
+      checkBuzzers();
       render();
       requestAnimationFrame(loop);
     }
 
-    // keyboard shortcuts
+    // ---------- Keyboard shortcuts ----------
     window.addEventListener("keydown", (e)=>{
       if (e.code === "Space"){
         e.preventDefault();
-        state.gameRunning = !state.gameRunning;
-        state.lastTick = performance.now();
-      }
-      if (e.key.toLowerCase() === "s"){
-        state.shotRunning = !state.shotRunning;
-        state.lastShotTick = performance.now();
+        toggleSynced();
       }
       if (e.key.toLowerCase() === "r"){
         el("resetAll").click();
       }
+      if (e.key.toLowerCase() === "b"){
+        playBuzzer(850);
+      }
     });
 
-    // initial render + start loop
+    // ---------- Initial render ----------
     render();
     requestAnimationFrame(loop);
   </script>
